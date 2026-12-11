@@ -41,8 +41,8 @@ acli jira workitem create [flags]
 | `--project` | `-p` | string | Project key |
 | `--type` | `-t` | string | Type: Epic, Story, Task, Bug, Subtask |
 | `--assignee` | `-a` | string | Email, account ID, `@me`, or `default` |
-| `--description` | `-d` | string | Plain text or ADF description |
-| `--description-file` | | string | Read description from file |
+| `--description` | `-d` | string | Plain text or ADF JSON (Markdown and wiki markup are stored literally) |
+| `--description-file` | | string | Read description (plain text or ADF JSON) from file |
 | `--label` | `-l` | strings | Comma-separated labels |
 | `--parent` | | string | Parent work item ID |
 | `--from-json` | | string | Read from JSON file |
@@ -100,8 +100,8 @@ acli jira workitem edit [flags]
 | `--jql` | | string | JQL query selecting work items |
 | `--filter` | | string | Filter ID |
 | `--summary` | `-s` | string | New title |
-| `--description` | `-d` | string | New description (plain text or ADF) |
-| `--description-file` | | string | Read description from file |
+| `--description` | `-d` | string | New description, plain text or ADF JSON (Markdown and wiki markup are stored literally) |
+| `--description-file` | | string | Read description (plain text or ADF JSON) from file |
 | `--assignee` | `-a` | string | Email, account ID, `@me`, or `default` |
 | `--remove-assignee` | | | Unassign |
 | `--type` | `-t` | string | Change work item type |
@@ -347,8 +347,8 @@ acli jira workitem comment create [flags]
 | `--key` | `-k` | string | Comma-separated keys |
 | `--jql` | | string | JQL query |
 | `--filter` | | string | Filter ID |
-| `--body` | `-b` | string | Comment text (plain text or ADF) |
-| `--body-file` | `-F` | string | Read comment from file |
+| `--body` | `-b` | string | Comment text, plain text or ADF JSON (Markdown and wiki markup are stored literally) |
+| `--body-file` | `-F` | string | Read comment (plain text or ADF JSON) from file |
 | `--editor` | | | Open text editor |
 | `--edit-last` | `-e` | | Modify the most recent comment by same author |
 | `--ignore-errors` | | | Continue past failures |
@@ -360,6 +360,8 @@ acli jira workitem comment create --key "KEY-1" --body "This is a comment"
 acli jira workitem comment create --jql "project = TEAM" --body-file "comment.txt"
 acli jira workitem comment create --key "KEY-1" --editor
 ```
+
+For formatted comments (headings, lists, code, tables), pass an ADF JSON file to `--body-file`. See "Rich Text (ADF)" in SKILL.md.
 
 ---
 
@@ -430,6 +432,8 @@ Example:
 ```bash
 acli jira workitem comment list --key TEST-123 --json
 ```
+
+> **Note:** the output flattens ADF bodies to plain text and drops list items (also with `--json`). Don't use it to check whether a formatted comment rendered correctly.
 
 ---
 
