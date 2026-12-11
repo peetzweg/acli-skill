@@ -465,8 +465,8 @@ acli jira workitem link create [flags]
 
 | Flag | Type | Description |
 |------|------|-------------|
-| `--out` | string | Outward work item ID |
-| `--in` | string | Inward work item ID |
+| `--out` | string | Outward work item ID (see direction note below) |
+| `--in` | string | Inward work item ID (see direction note below) |
 | `--type` | string | Link type (e.g., `Blocks`, `Cloners`, `Duplicate`) |
 | `--from-json` | string | Read link mapping from JSON file |
 | `--from-csv` | string | CSV with outward IDs, inward IDs, and link type |
@@ -474,9 +474,13 @@ acli jira workitem link create [flags]
 | `--ignore-errors` | | Continue past failures |
 | `--yes` | | Skip confirmation |
 
+> **Direction is reversed for directional link types.** `--out A --in B --type Blocks` makes **B block A**, while the success message prints "A Blocks B". To record "A blocks B", pass `--out B --in A`. Check the result with `acli jira workitem view B --fields issuelinks --json` (or `link list`). Remove a wrong link with `link delete --id <link id>`.
+
 Examples:
 ```bash
+# KEY-456 blocks KEY-123
 acli jira workitem link create --out KEY-123 --in KEY-456 --type Blocks
+acli jira workitem link create --out KEY-123 --in KEY-456 --type Relates
 acli jira workitem link create --from-json links.json
 ```
 
