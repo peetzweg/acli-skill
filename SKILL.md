@@ -126,6 +126,38 @@ acli jira workitem create --generate-json > template.json
 acli jira workitem create --from-json template.json
 ```
 
+### Rich Text (ADF)
+Jira Cloud does **not** render Markdown or Jira wiki markup passed to `--body`, `--body-file`, `--description` or `--description-file`. It stores them as literal text, so `#`, `**` and `||` show up as typed.
+
+For headings, bold, inline code, lists, tables or links, write an [Atlassian Document Format](https://developer.atlassian.com/cloud/jira/platform/apis/document/structure/) (ADF) JSON document. The flags accept it inline too, but a file passed to the `*-file` flag avoids shell quoting:
+
+```json
+{
+  "version": 1,
+  "type": "doc",
+  "content": [
+    {"type": "heading", "attrs": {"level": 3}, "content": [{"type": "text", "text": "Findings"}]},
+    {"type": "paragraph", "content": [
+      {"type": "text", "text": "Root cause: "},
+      {"type": "text", "text": "parse_date/1", "marks": [{"type": "code"}]}
+    ]},
+    {"type": "bulletList", "content": [
+      {"type": "listItem", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "First point", "marks": [{"type": "strong"}]}]}]},
+      {"type": "listItem", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Second point"}]}]}
+    ]}
+  ]
+}
+```
+
+```bash
+acli jira workitem comment create --key "KEY-123" --body-file comment.adf.json
+acli jira workitem create --project "TEAM" --type "Task" --summary "..." --description-file description.adf.json
+```
+
+For anything longer than a few nodes, build the document with a short script instead of writing JSON by hand.
+
+**Don't check formatting with acli.** `acli jira workitem comment list` flattens ADF to plain text and silently drops list items, both in the table and with `--json`, so a list that rendered fine looks lost. Check the issue in the browser instead.
+
 ## Quick Reference: Most Common Operations
 
 ### Work Items
