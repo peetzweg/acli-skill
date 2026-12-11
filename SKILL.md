@@ -173,6 +173,21 @@ acli jira board list-sprints --id 123 --state active
 acli jira sprint list-workitems --sprint 1 --board 6
 ```
 
+## Known Pitfalls
+
+### Error output that isn't a failure
+- **`workitem create` can print `✗ Error: failed to create a work item` and still create it.** Retrying blindly makes duplicates. Before retrying, wait a few seconds and look for it with `acli jira workitem search --jql 'project = TEAM AND summary ~ "..."'`, or `view` the next key in the project. A search for `created >= -1h` right after creating may not list it yet, because the search index lags.
+- **`workitem transition` can print an "unknown error" for a transition that succeeded.** Check with `acli jira workitem view KEY-123 --fields status` before retrying.
+
+### Transitions follow the workflow
+`--status` must be a status reachable from the current one in a single transition, and the name must match the workflow exactly. "No allowed transitions found" means it isn't: the name is wrong (for example "In Review" on a board whose status is "Review"), or the workflow needs an intermediate step (for example To Do → In Progress → Review). Transition one step at a time.
+
+### Not supported by acli
+- **Custom fields on existing work items** (Story Points, Sprint and other `customfield_*` fields): `workitem edit` has no flag for them and its `--from-json` template has no place for them. At creation time, `workitem create --from-json` accepts them under `additionalAttributes` (see `--generate-json`). Read them with `acli jira workitem view KEY-123 --fields customfield_10016 --json` (field IDs differ per site). To set them, use the Jira web UI or the REST API (`PUT /rest/api/3/issue/{key}` with `{"fields": {"customfield_NNNNN": ...}}`).
+- **Moving work items to a sprint**: no command. Reading sprints works (`acli jira board list-sprints --id <board> --state active,future`). A sub-task always sits in its parent's sprint.
+- **Converting a sub-task to a standard type**: `workitem edit --type Task` on a sub-task fails with "The issue type selected is invalid". Use **More → Convert to issue** in the web UI.
+- **Uploading attachments**: `workitem attachment` only lists and deletes. Upload through the web UI or `POST /rest/api/3/issue/{key}/attachments`.
+
 ## Detailed Command Reference
 
 For complete flag details, parameters, and examples for every command:

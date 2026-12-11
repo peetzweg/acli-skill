@@ -59,6 +59,8 @@ acli jira workitem create --from-json "workitem.json"
 acli jira workitem create --generate-json
 ```
 
+> **Note:** this command can print `✗ Error: failed to create a work item` and still create the item. Search for it before retrying, or you create a duplicate.
+
 ---
 
 ## workitem create-bulk
@@ -120,6 +122,8 @@ acli jira workitem edit --jql "project = TEAM" --assignee "user@atlassian.com"
 acli jira workitem edit --filter 10001 --description "Updated description" --yes
 acli jira workitem edit --from-json "workitem.json"
 ```
+
+> **Not supported:** custom fields (Story Points, Sprint, other `customfield_*` fields) can't be set by any flag or by `--from-json`; set them at creation with `workitem create --from-json` (`additionalAttributes`) instead. `--type` can't turn a sub-task into a standard type ("The issue type selected is invalid"). See "Known Pitfalls" in SKILL.md.
 
 ---
 
@@ -232,6 +236,8 @@ acli jira workitem transition --key "KEY-1,KEY-2" --status "Done"
 acli jira workitem transition --jql "project = TEAM" --status "In Progress"
 acli jira workitem transition --filter 10001 --status "To Do" --yes
 ```
+
+> **Note:** `--status` must be reachable from the current status in one transition ("No allowed transitions found" otherwise), so move through intermediate statuses one step at a time. A transition can print "unknown error" and still succeed; check the status before retrying.
 
 ---
 
@@ -532,6 +538,8 @@ acli jira workitem link type [flags]
 ## workitem attachment list
 
 List attachments on a work item.
+
+> acli has no command to upload attachments. Use the web UI or `POST /rest/api/3/issue/{key}/attachments`.
 
 ```
 acli jira workitem attachment list [flags]
